@@ -1,35 +1,22 @@
-# Repository Guidelines
+# AGENTS.md
 
-## Project Structure & Module Organization
+Repositório dos labs do mini-curso "Como o Spark funciona por dentro" (notebooks Databricks, formato `.py`).
 
-This repository contains Databricks source-format notebooks for the Portuguese mini-course *Como o Spark funciona por dentro*.
+## Onde está cada coisa
 
-- `notebooks/lab-0-setup.py` creates the shared synthetic BTC/USD dataset.
-- `notebooks/lab-ep1-*.py` through `lab-ep5-*.py` contain the episode labs in teaching order.
-- `README.md` documents prerequisites, compute configuration, dataset layout, and optional Azure storage setup.
+- `notebooks/`: labs dos vídeos, em ordem (`lab-0-setup` primeiro). Compute, dataset e passo a passo: `README.md`.
+- `pipeline/`: pipeline medalhão dos trades. Regras: [Guia de Arquitetura de Dados](https://dltreinamentos-aidata-544385d7.atlassian.net/wiki/spaces/~71202015da5781da3d47a0badd62f9232c15e4/pages/4882433/Guia+de+Arquitetura+de+Dados+Lakehouse+v9) (Confluence). Como: skill `pipeline-medalhao`.
 
-Keep generated data out of Git. Labs read and write under `/Volumes/<catalog>/mini_curso/landing/trades/` in Unity Catalog.
+## Limites
 
-## Build, Test, and Development Commands
+- Os labs são o material dos vídeos: não mude compute, número de partições nem os resultados mostrados.
+- Nenhum dado no Git. Nunca rode o `collect()` completo do lab do driver.
 
-There is no local build system or dependency manifest. Develop and validate the notebooks in a Databricks Git folder or import them into a workspace.
+## Armadilhas
 
-- Run `git diff --check` to catch whitespace errors before submitting changes.
-- Run `lab-0-setup` once to generate the eight CSV input files.
-- Execute episode notebooks in numeric order and inspect their displayed results and Spark UI behavior.
+- `spark.sparkContext` só existe no compute Dedicated (o Spark Connect não tem SparkContext).
+- Nos labs: mantenha `# Databricks notebook source`, uma linha em branco antes de cada `# COMMAND ----------` e as constantes de configuração em maiúsculas (`CATALOGO`, `SCHEMA`, `VOLUME`).
 
-Use Databricks Runtime 17.3 LTS, classic all-purpose compute, Dedicated access mode, one four-core worker, and Photon disabled. Different compute can change partition and task counts.
+## Commits
 
-## Coding Style & Naming Conventions
-
-Use four-space Python indentation and readable PySpark DataFrame chains wrapped in parentheses. Import Spark functions as `from pyspark.sql import functions as F`. Preserve the Databricks source markers (`# Databricks notebook source`, `# COMMAND ----------`, and `# MAGIC %md`) and leave a blank line before each cell separator.
-
-Notebook names follow `lab-ep<number>-<portuguese-slug>.py`; setup remains `lab-0-setup.py`. Keep learner-facing prose concise and in Portuguese. Use uppercase names for shared configuration constants such as `CATALOGO`, `SCHEMA`, `VOLUME`, `PASTA`, and `ESQUEMA`.
-
-## Testing Guidelines
-
-No automated test suite or coverage target is configured. Manually run every changed cell on the documented compute. Confirm expected row counts, eight input partitions where applicable, and the stated jobs/stages/tasks in Spark UI. Never execute intentionally dangerous examples such as the documented full `df.collect()`.
-
-## Commit & Pull Request Guidelines
-
-History uses short, descriptive Portuguese subjects, for example `Notebooks: linha em branco antes de todo separador de célula`. Keep commits focused and use imperative or outcome-oriented summaries. Pull requests should explain the teaching goal, list changed labs, describe Databricks validation, and include screenshots only when output or Spark UI behavior changes. Link related issues when available.
+- Assunto curto em português, descrevendo o resultado.
